@@ -1,0 +1,34 @@
+<!doctype html>
+<title>Построение кубической карты окружения</title>
+<canvas id="canvas"></canvas>
+<script type="module">
+  import { Engine } from '@babylonjs/core/Engines/engine'
+  import { Scene } from '@babylonjs/core/scene'
+  import { HDRCubeTexture } from '@babylonjs/core/Materials/Textures/hdrCubeTexture'
+  import { CreateEnvTextureAsync } from '@babylonjs/core/Misc/environmentTextureTools'
+  import '@babylonjs/core/Materials/Textures/baseTexture.polynomial'
+  window.bake = async () => {
+    const engine = new Engine(document.querySelector('canvas'), false)
+    const scene = new Scene(engine)
+    try {
+      const cube = await new Promise((resolve, reject) => {
+        const t = new HDRCubeTexture(
+          '/.work/sky.hdr',
+          scene,
+          128,
+          false,
+          true,
+          false,
+          true,
+          () => resolve(t),
+          reject,
+        )
+      })
+      const data = await CreateEnvTextureAsync(cube, { imageType: 'image/webp', imageQuality: 0.94 })
+      return [...new Uint8Array(data)]
+    } finally {
+      scene.dispose()
+      engine.dispose()
+    }
+  }
+</script>

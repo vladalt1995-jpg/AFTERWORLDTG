@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#161c19" />
+    <script>
+      if (/tgWebApp(?:Platform|Version|Data)=/.test(location.hash)) {
+        const sdk = document.createElement('script')
+        sdk.id = 'telegram-sdk'
+        sdk.src = 'https://telegram.org/js/telegram-web-app.js?65'
+        sdk.async = false
+        document.head.append(sdk)
+      }
+    </script>
+    <link rel="stylesheet" href="/src/ui/game.css" />
+    <title>AFTERWORLD — Road to Survival</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffb657' d='M1 29L15 3h3l13 26h-6L16 12l-9 17zM12 28l4-8 4 8z'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <canvas id="world" tabindex="0" aria-label="Игровой мир AFTERWORLD"></canvas>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <symbol id="bag" viewBox="0 0 24 24">
+        <path
+          d="M5 10c0-9 14-9 14 0v9q0 2-2 2H7q-2 0-2-2ZM10 4V2h4v2M5 15H3v4h2m14-4h2v4h-2M9 10h6m-7 9v-5h8v5"
+        />
+      </symbol>
+      <symbol id="cam" viewBox="0 0 24 24">
+        <path d="M3 7h5l2-3h4l2 3h5v13H3Z" />
+        <circle cx="12" cy="13" r="4" />
+      </symbol>
+      <symbol id="gas" viewBox="0 0 24 24">
+        <path d="M3 21h13M5 21V4h9v17M5 11h9m0 3h2c3 0-1 6 3 6q2 0 2-3V9l-4-4M18 7v4h3" />
+      </symbol>
+      <symbol id="lamp" viewBox="0 0 24 24">
+        <path d="M12 5c12 0 12 14 0 14-3 0-3-14 0-14ZM2 9l5-2m-5 7 5-2m-5 7 5-2" />
+      </symbol>
+      <symbol id="rise" viewBox="0 0 24 24">
+        <path d="M3 15h18M6 19h12M7 15a5 5 0 0 1 10 0M12 4v3M4 7l2 2m14-2-2 2" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m-14 0L19 5" /></symbol>
+    </svg>
+    <div id="hud" hidden>
+      <div class="brand">
+        <svg viewBox="0 0 52 50" fill="currentColor">
+          <path d="M1 46 24 3h5l22 43H41L26.5 18 12 46ZM19 45l7.5-15L34 45Z" />
+          <path d="M0 29 44 21l-1 3-37 8Z" />
+        </svg>
+        <div><strong>AFTERWORLD</strong><small>ROAD TO SURVIVAL</small></div>
+      </div>
+      <div id="compass">
+        <div id="scale"></div>
+        <b></b>
+      </div>
+      <div class="topright">
+        <span class="time"
+          ><svg><use href="#rise" /></svg>18:42</span
+        >
+        <span class="day">ДЕНЬ 01</span>
+        <button id="pause" aria-label="Пауза">
+          <svg><path d="M8 5v14m8-14v14" stroke-width="3" /></svg>
+        </button>
+      </div>
+      <div id="cross"></div>
+      <div id="marker"><i></i><span></span></div>
+      <div id="prompt" hidden></div>
+      <div id="message" role="status"></div>
+      <div id="vitals">
+        <div id="mission"><i></i><span>Подойдите к внедорожнику</span></div>
+        <div class="stat">
+          <svg><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z" fill="currentColor" /></svg>
+          <div><i></i></div>
+          <b>100</b>
+        </div>
+        <div class="stat energy">
+          <svg><path d="M14 1 5 14h6l-1 9 9-14h-6Z" fill="currentColor" /></svg>
+          <div><i id="bar"></i></div>
+          <b id="stamina">100</b>
+        </div>
+      </div>
+      <div id="speed" hidden>
+        <div><b id="gear">N</b><strong id="kmh">0</strong><small>КМ/Ч</small></div>
+        <div class="fuel">
+          <svg><use href="#gas" /></svg>
+          <div><i id="tank"></i></div>
+          <span id="liters"></span><svg id="lights"><use href="#lamp" /></svg>
+        </div>
+      </div>
+      <div class="shortcuts">
+        <button data-tap="Tab"><kbd>TAB</kbd>Рюкзак</button>
+        <button data-tap="KeyV"><kbd>V</kbd>Камера</button>
+        <button id="headlights" data-tap="KeyF" hidden><kbd>F</kbd>Фары</button>
+      </div>
+      <div id="touch">
+        <div id="stick"><i></i></div>
+        <div class="touch-top">
+          <button data-tap="Tab" aria-label="Рюкзак">
+            <svg><use href="#bag" /></svg>
+          </button>
+          <button data-tap="KeyV" aria-label="Камера">
+            <svg><use href="#cam" /></svg>
+          </button>
+          <button id="full" aria-label="Полный экран">
+            <svg><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5" /></svg>
+          </button>
+        </div>
+        <div class="foot">
+          <button data-hold="ShiftLeft">Бег</button>
+          <button data-hold="KeyC">Присесть</button>
+          <button data-hold="Space">Прыжок</button>
+        </div>
+        <div class="drive">
+          <button data-hold="KeyA" aria-label="Влево">◀</button>
+          <button data-hold="KeyD" aria-label="Вправо">▶</button>
+          <button data-tap="KeyF" aria-label="Фары">
+            <svg><use href="#lamp" /></svg>
+          </button>
+          <button data-hold="Space">Ручник</button>
+          <button data-hold="KeyS">Тормоз</button>
+          <button data-hold="KeyW">Газ</button>
+        </div>
+        <button id="use" data-tap="KeyE">Сесть</button>
+      </div>
+      <span id="perf" hidden></span>
+    </div>
+    <section id="overlay" hidden>
+      <article>
+        <button id="closePanel" aria-label="Закрыть">
+          <svg><use href="#close" /></svg>
+        </button>
+        <small>AFTERWORLD &nbsp;/&nbsp; 0.1</small>
+        <div id="menu">
+          <h1>Пауза</h1>
+          <p>Качество графики</p>
+          <div id="quality">
+            <button>AUTO</button><button>LOW</button><button>HIGH</button><button>ULTRA</button>
+          </div>
+          <div id="options"><button id="sound">Звук</button><button id="monitor">FPS</button></div>
+          <div id="buttons">
+            <p>WASD — движение · Мышь — обзор · Клик — захват мыши</p>
+            <p>Shift — бег · C — присесть · Пробел — прыжок или ручник</p>
+            <p>E — сесть или выйти · S — тормоз и задний ход · F — фары</p>
+            <p>Tab — рюкзак или багажник у задней двери · V — камера</p>
+          </div>
+          <button id="resume" class="primary">Продолжить</button>
+        </div>
+        <div id="inventory" hidden>
+          <h1>Рюкзак</h1>
+          <p>Канистры 10 л &nbsp; × <b id="count"></b></p>
+          <p id="contents"></p>
+          <div id="transfer"><button id="take">Взять</button><button id="put">Переложить</button></div>
+          <button id="refuel" class="primary">Заправить +10 л</button>
+        </div>
+      </article>
+    </section>
+    <div id="loading">
+      <h1>AFTERWORLD</h1>
+      <small>ROAD TO SURVIVAL</small>
+      <p id="progress">Загрузка трассы…</p>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

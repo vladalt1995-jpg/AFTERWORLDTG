@@ -1,0 +1,8 @@
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  base: './',
+  build: { target: 'es2022', chunkSizeWarningLimit: 3200 },
+  optimizeDeps: { exclude: ['@babylonjs/havok'] },
+  test: { include: ['tests/**/*.test.ts'] },
+})
